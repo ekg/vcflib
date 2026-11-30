@@ -296,19 +296,14 @@ map<string, vector<VariantAllele> > VariantLegacy::legacy_parsedAlternates(
                         = VariantAllele(ref.substr(refpos + i, 1),
                                         alternate.substr(altpos + i, 1),
                                         (refpos + i + position));
-                    if (useMNPs) {
-                        bool is_first = variants.empty();
-                        auto &tail = variants.back(); // note that with is_first tail is undefined
-                        auto &ref = tail.ref;
-                        auto &alt = tail.alt;
-
-                        if (!is_first && ref.size() == alt.size() && ref != alt) {
-                            // elongate last variant as MNP
-                            tail = tail + a;
-                        } else {
-                            // Inject variants as a single nucleotides
-                            variants.push_back(a);
-                        }
+                    if (useMNPs && !variants.empty() &&
+                        variants.back().ref.size() == variants.back().alt.size() &&
+                        variants.back().ref != variants.back().alt) {
+                        // elongate last variant as MNP
+                        variants.back() = variants.back() + a;
+                    } else {
+                        // Inject variants as a single nucleotides
+                        variants.push_back(a);
                     }
                 }
             }

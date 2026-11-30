@@ -303,6 +303,19 @@ Output produced by test/tests/realign.py
 
 
 
+# Complex alleles without -m
+
+Without `-m` each substitution in a complex allele becomes its own
+record, so applying the records still gives the original ALT (GC -> AAA):
+
+```python
+
+>>> sh("vcfallelicprimitives ../samples/complex-snp.vcf|grep -v ^\#")
+chr13   32339420        ._1     G       AA      0       .       LEN=1;ORIGIN=chr13:32339420;TYPE=complex        GT      0|1
+chr13   32339421        ._2     C       A       0       .       LEN=1;ORIGIN=chr13:32339420;TYPE=snp    GT      0|1
+
+```
+
 # VALIDATING GENERATED OUTPUT
 
 The VCF output of every regression run above is validated with
