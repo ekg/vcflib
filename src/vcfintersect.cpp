@@ -498,7 +498,7 @@ int main(int argc, char** argv) {
                                 string& otherValue = v->info[mergeFromTag].at(index);
                                 var.info[mergeToTag].push_back(otherValue);
                             } else if (mergeFromTag == "QUAL") {
-                                var.info[mergeToTag].push_back(convert(v->quality));
+                                var.info[mergeToTag].push_back(v->qualityString());
                             } else {
                                 var.info[mergeToTag].push_back(".");
                             }

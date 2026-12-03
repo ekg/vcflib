@@ -97,6 +97,14 @@ bool allATGCN(const string& s, bool allowLowerCase){
   Main VCF record parser
 */
 
+bool Variant::hasQuality() const {
+    return !std::isnan(quality);
+}
+
+string Variant::qualityString(const string& missing) const {
+    return hasQuality() ? convert(quality) : missing;
+}
+
 void Variant::parse(string& line, bool parseSamples) {
     // clean up potentially variable data structures because the record may get reused(!)
     infoOrderedKeys.clear();
@@ -1110,10 +1118,10 @@ VariantFieldType Variant::infoType(const string& key) {
         var.printAlt(out);
 
         out << "\t";
-        if (std::isnan(var.quality))
-            out << ".";
-        else
+        if (var.hasQuality())
             out << var.quality;
+        else
+            out << ".";
         out << "\t" << var.filter << "\t";
         if (var.info.empty() && var.infoFlags.empty()) {
             out << ".";
@@ -2516,7 +2524,7 @@ vector<Variant*> Variant::matchingHaplotypes() {
                     string& otherValue = v->info[mergeFromTag].at(index);
                     var.info[mergeToTag].push_back(otherValue);
                 } else if (mergeFromTag == "QUAL") {
-                    var.info[mergeToTag].push_back(convert(v->quality));
+                    var.info[mergeToTag].push_back(v->qualityString());
                 } else {
                     var.info[mergeToTag].push_back(".");
                 }

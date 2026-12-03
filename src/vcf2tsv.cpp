@@ -70,7 +70,7 @@ void loadInfoSS(std::stringstream & ss,
             << var.id << "\t"
             << var.ref << "\t"
             << altallele << "\t"
-            << var.quality << "\t"
+            << var.qualityString(nullval) << "\t"
             << var.filter;
 
 

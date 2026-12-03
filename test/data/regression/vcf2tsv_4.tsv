@@ -8,6 +8,6 @@
 20	1230237	.	T	.	47	PASS	T	.	.	.	.	13	.	3
 20	1234567	microsat1	G	GA	50	PASS	G	3,1	.	6	.	9	.	3
 20	1234567	microsat1	G	GAC	50	PASS	G	3,1	.	6	.	9	.	3
-20	1235237	.	T	.	0	.	.	.	.	.	.	.	.	.
+20	1235237	.	T	.	.	.	.	.	.	.	.	.	.	.
 X	10	rsTest	AC	A	10	PASS	.	.	.	.	.	.	.	.
 X	10	rsTest	AC	ATG	10	PASS	.	.	.	.	.	.	.	.

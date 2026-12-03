@@ -80,7 +80,7 @@ void read_fields(Variant& var, int ai, vector<string>& fields, vector<double>& r
     vector<string>::iterator j = fields.begin();
     for (; j != fields.end(); ++j) {
         if (*j == "QUAL") { // special handling...
-            td = var.quality;
+            td = var.hasQuality() ? var.quality : 0.0;
         } else {
             if (var.info.find(*j) == var.info.end()) {
                 td = 0;
@@ -372,7 +372,7 @@ int main(int argc, char** argv) {
                 vector<string>::iterator j = fields.begin();
                 for (; j != fields.end(); ++j) {
                     if (*j == "QUAL") { // special handling...
-                        td = var.quality;
+                        td = var.hasQuality() ? var.quality : 0.0;
                     } else {
                         if (var.info.find(*j) == var.info.end()) {
                             td = 0;

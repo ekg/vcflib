@@ -34,7 +34,7 @@ CHROM   POS     ID      REF     QUAL    FILTER  AA      AC      AF      AN      
 20      1110696 rs6040355       A       67      PASS    T                               10      2       1 0
 20      1230237 .       T       47      PASS    T                               13      3       0       0
 20      1234567 microsat1       G       50      PASS    G                       6       9       3       0 0
-20      1235237 .       T       0       .                                                       0       0
+20      1235237 .       T       .       .                                                       0       0
 X       10      rsTest  AC      10      PASS
 
 
@@ -94,7 +94,7 @@ Type: statistics
 	     << var.position << "\t"
 	     << var.id << "\t"
 	     << var.ref << "\t"
-	     << var.quality << "\t"
+	     << var.qualityString() << "\t"
 	     << var.filter;
 
 	for (const auto& name : infofields) {

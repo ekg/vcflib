@@ -27,6 +27,7 @@
 #include "convert.h"
 #include "join.h"
 #include "cigar.hpp"
+#include <limits>
 #include <memory>
 #include <functional>
 #include <tabix.hpp>
@@ -300,7 +301,10 @@ public:
     // the ordering of genotypes for the likelihoods is given by: F(j/k) = (k*(k+1)/2)+j
     // vector<pair<int, int> > genotypes;  // indexes into the alleles, ordered as per the spec
     string filter;
-    double quality; // NaN represents a missing QUAL field.
+    double quality = std::numeric_limits<double>::quiet_NaN(); // NaN is missing QUAL.
+    bool hasQuality() const;
+    // Format QUAL for text output, substituting the supplied marker when missing.
+    string qualityString(const string& missing = ".") const;
     VariantFieldType infoType(const string& key);
     map<string, vector<string> > info;  // vector<string> allows for lists by Genotypes or Alternates
     map<string, bool> infoFlags; // INFO flags are stored separately

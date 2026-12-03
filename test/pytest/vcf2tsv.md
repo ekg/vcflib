@@ -43,7 +43,7 @@ index
 
 <!--
 
-    >>> from rtest import run_stdout, head, cat
+    >>> from rtest import run_stdout, head, cat, sh
 
 -->
 
@@ -92,6 +92,11 @@ output in <a href="../data/regression/vcf2tsv_4.tsv">vcf2tsv_4.tsv</a>
 
 >>> run_stdout("vcf2tsv -g ../samples/sample.vcf", ext="tsv")
 output in <a href="../data/regression/vcf2tsv_5.tsv">vcf2tsv_5.tsv</a>
+
+A missing quality uses the configured null string:
+
+>>> sh("vcf2tsv -n NA ../samples/sample.vcf | awk '$2 == 1235237 { print $6 }' | tr -d '\\n'")
+NA
 
 
 # VALIDATING GENERATED OUTPUT
