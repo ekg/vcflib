@@ -300,7 +300,7 @@ public:
     // the ordering of genotypes for the likelihoods is given by: F(j/k) = (k*(k+1)/2)+j
     // vector<pair<int, int> > genotypes;  // indexes into the alleles, ordered as per the spec
     string filter;
-    double quality;
+    double quality; // NaN represents a missing QUAL field.
     VariantFieldType infoType(const string& key);
     map<string, vector<string> > info;  // vector<string> allows for lists by Genotypes or Alternates
     map<string, bool> infoFlags; // INFO flags are stored separately

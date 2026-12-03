@@ -9,6 +9,8 @@
 
 #include "Variant.h"
 #include "cigar.hpp"
+#include <cmath>
+#include <limits>
 #include <utility>
 #include "multichoose.h"
 #include <SmithWatermanGotoh.h>
@@ -133,7 +135,10 @@ void Variant::parse(string& line, bool parseSamples) {
         altAlleleIndexes[*a] = n;
     }
 
-    convert(fields.at(5), quality);
+    if (fields.at(5) == ".")
+        quality = std::numeric_limits<double>::quiet_NaN();
+    else
+        convert(fields.at(5), quality);
     filter = fields.at(6);
     // Process the INFO fields
     if (fields.size() > 7) {
@@ -1104,9 +1109,12 @@ VariantFieldType Variant::infoType(const string& key) {
         // report the list of alternate alleles.
         var.printAlt(out);
 
-        out << "\t"
-            << var.quality << "\t"
-            << var.filter << "\t";
+        out << "\t";
+        if (std::isnan(var.quality))
+            out << ".";
+        else
+            out << var.quality;
+        out << "\t" << var.filter << "\t";
         if (var.info.empty() && var.infoFlags.empty()) {
             out << ".";
         } else {
