@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
     Variant var(variantFile);
     while (variantFile.getNextVariant(var)) {
         var.info[key].clear();
-        var.info[key].push_back(convert(var.quality));
+        var.info[key].push_back(var.qualityString());
         cout << var << endl;
     }
 

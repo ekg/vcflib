@@ -255,7 +255,9 @@ int main(int argc, char** argv) {
 
     for (list<VariantLegacy>::iterator v = testVariants.begin(); v != testVariants.end(); ++v) {
         // TODO allow different cutoff sources
-        callsByCutoff[v->quality].push_back(&*v);
+        // Keep previously unscored calls in the zero cutoff bucket.
+        const long double quality = v->hasQuality() ? v->quality : 0.0;
+        callsByCutoff[quality].push_back(&*v);
     }
 
     // add false negatives at any cutoff

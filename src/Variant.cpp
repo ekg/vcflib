@@ -9,6 +9,8 @@
 
 #include "Variant.h"
 #include "cigar.hpp"
+#include <cmath>
+#include <limits>
 #include <utility>
 #include "multichoose.h"
 #include <SmithWatermanGotoh.h>
@@ -95,6 +97,14 @@ bool allATGCN(const string& s, bool allowLowerCase){
   Main VCF record parser
 */
 
+bool Variant::hasQuality() const {
+    return !std::isnan(quality);
+}
+
+string Variant::qualityString(const string& missing) const {
+    return hasQuality() ? convert(quality) : missing;
+}
+
 void Variant::parse(string& line, bool parseSamples) {
     // clean up potentially variable data structures because the record may get reused(!)
     infoOrderedKeys.clear();
@@ -133,7 +143,10 @@ void Variant::parse(string& line, bool parseSamples) {
         altAlleleIndexes[*a] = n;
     }
 
-    convert(fields.at(5), quality);
+    if (fields.at(5) == ".")
+        quality = std::numeric_limits<double>::quiet_NaN();
+    else
+        convert(fields.at(5), quality);
     filter = fields.at(6);
     // Process the INFO fields
     if (fields.size() > 7) {
@@ -1104,9 +1117,12 @@ VariantFieldType Variant::infoType(const string& key) {
         // report the list of alternate alleles.
         var.printAlt(out);
 
-        out << "\t"
-            << var.quality << "\t"
-            << var.filter << "\t";
+        out << "\t";
+        if (var.hasQuality())
+            out << var.quality;
+        else
+            out << ".";
+        out << "\t" << var.filter << "\t";
         if (var.info.empty() && var.infoFlags.empty()) {
             out << ".";
         } else {
@@ -2508,7 +2524,7 @@ vector<Variant*> Variant::matchingHaplotypes() {
                     string& otherValue = v->info[mergeFromTag].at(index);
                     var.info[mergeToTag].push_back(otherValue);
                 } else if (mergeFromTag == "QUAL") {
-                    var.info[mergeToTag].push_back(convert(v->quality));
+                    var.info[mergeToTag].push_back(v->qualityString());
                 } else {
                     var.info[mergeToTag].push_back(".");
                 }

@@ -195,7 +195,8 @@ int main(int argc, char** argv) {
                 convert(germline["GQ"].front(), germlineGQ);
                 double somaticGQ;
                 convert(somatic["GQ"].front(), somaticGQ);
-                double somaticScore = min(var.quality, min(germlineGQ, somaticGQ));
+                const double quality = var.hasQuality() ? var.quality : 0.0;
+                double somaticScore = min(quality, min(germlineGQ, somaticGQ));
                 var.info["SSC"].clear();
                 var.info["SSC"].push_back(convert(somaticScore));
             }
