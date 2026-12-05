@@ -7,11 +7,12 @@
 
 # SYNOPSIS
 
-**vcfhethomratio** <vcf file>
+**vcfhethomratio** [vcf file]
 
 # DESCRIPTION
 
 Generates the het/hom ratio for each individual in the file
+Reads standard input when the file is omitted or is '-'.
 
 
 
