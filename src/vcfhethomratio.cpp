@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
     string h_flag = argv[1];
     if (h_flag == "-h" || h_flag == "--help") {
       cerr << "usage: " << argv[0] << " [vcf file]" << endl << endl
-           << "Generates the het/hom ratio for each individual in the file" << endl
+           << "Generates the het/hom ratio for each individual in the file." << endl
            << "Reads standard input when the file is omitted or is '-'." << endl;
       cerr << endl << "Type: metrics" << endl << endl;
       return 1;

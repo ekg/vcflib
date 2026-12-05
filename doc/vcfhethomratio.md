@@ -11,7 +11,7 @@
 
 # DESCRIPTION
 
-Generates the het/hom ratio for each individual in the file
+Generates the het/hom ratio for each individual in the file.
 Reads standard input when the file is omitted or is '-'.
 
 
