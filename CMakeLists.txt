@@ -649,6 +649,13 @@ install(TARGETS vcflib
 
 if(WFA_GITMODULE)
   install(TARGETS ${WFALIB} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  # The bundled WFA2 library disables its own installation as a subproject.
+  # Keep its transitive include paths relative to the vcflib include root.
+  foreach(WFA_HEADER_DIR wavefront alignment system utils)
+    install(DIRECTORY "${WFA_LOCAL}/${WFA_HEADER_DIR}"
+      DESTINATION include/vcflib
+      FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
+  endforeach()
 endif(WFA_GITMODULE)
 
 install(FILES ${INCLUDES} DESTINATION include/vcflib)
