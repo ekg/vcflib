@@ -9,6 +9,7 @@
 
 #include "Variant.h"
 #include <getopt.h>
+#include <optional>
 #include <utility>
 #include "gpatInfo.hpp"
 
@@ -94,10 +95,8 @@ int main(int argc, char** argv) {
     // structure to track ordered variants
     //ChromNameCompare chromCompare;
 
-    typedef
-        map<vector<string>, // alts
-            map<VariantCallFile*, Variant*> >
-        Position;
+    using Position = map<VariantCallFile*, Variant*>;
+    using Alleles = pair<string, vector<string>>;
 
     typedef
         map<long int, Position>
@@ -107,9 +106,9 @@ int main(int argc, char** argv) {
         map<string, // chrom
             ChromVariants,
             ChromNameCompare>
-        VariantsByChromPosAltFile;
+        VariantsByChromPosFile;
 
-    VariantsByChromPosAltFile  variantsByChromPosAltFile;
+    VariantsByChromPosFile  variantsByChromPosFile;
 
     VariantCallFile* firstVCF = NULL;
     VCFHeader vcf_header;
@@ -131,7 +130,7 @@ int main(int argc, char** argv) {
         if (vcf->is_open()) {
             Variant* var = new Variant(*vcf);
             if (vcf->getNextVariant(*var)) {
-                variantsByChromPosAltFile[var->sequenceName][var->position][var->alt][vcf] = var;
+                variantsByChromPosFile[var->sequenceName][var->position][vcf] = var;
                 sampleNames.insert(sampleNames.end(), vcf->sampleNames.begin(), vcf->sampleNames.end());
                 // the first file is tracked for header generation
             }
@@ -176,53 +175,57 @@ int main(int argc, char** argv) {
 
     cout << outputCallFile.header << endl;
 
-    while (!variantsByChromPosAltFile.empty()) {
-        // get lowest variant(s)
-        // if they have identical alts and position, combine
-        // otherwise just output, but with the same sample names
-
-        ChromVariants& chrom = variantsByChromPosAltFile.begin()->second;
+    while (!variantsByChromPosFile.empty()) {
+        auto chromosome = variantsByChromPosFile.begin();
+        ChromVariants& chrom = chromosome->second;
         if (chrom.empty()) {
-            variantsByChromPosAltFile.erase(variantsByChromPosAltFile.begin());
+            variantsByChromPosFile.erase(chromosome);
             continue;
         }
 
-        Position& pos = chrom.begin()->second;
-        Position::iterator s = pos.begin();
-        for ( ; s != pos.end(); ++s) {
-            Variant variant(outputCallFile);
-            map<VariantCallFile*, Variant*>& vars = s->second;
-            map<VariantCallFile*, Variant*>::iterator v = vars.begin();
-            for ( ; v != vars.end(); ++v) {
-                VariantCallFile* vcf = v->first;
-                Variant* var = v->second;
-                //if (variant.info.empty()) {
-                if (v == vars.begin()) { // set these using the first matching variant
-                    variant.sequenceName = var->sequenceName;
-                    variant.position = var->position;
-                    variant.id = var->id;
-                    variant.ref = var->ref;
-                    variant.alt = var->alt;
-                    variant.filter = var->filter;
-                    variant.quality = var->quality;
-                    variant.infoOrderedKeys = var->infoOrderedKeys;
-                    variant.info = var->info;
-                    variant.format = var->format;
-                }
-                // add samples to output variant
-                for (Samples::iterator sample = var->samples.begin(); sample != var->samples.end(); ++sample) {
-                    variant.samples[sample->first] = sample->second;
-                }
-                if (vcf->getNextVariant(*var)) {
-                    variantsByChromPosAltFile[var->sequenceName][var->position][var->alt][vcf] = var;
-                }
+        // Drain the entire position from each input before combining. VCF
+        // inputs are ordered by position, but rows tied at a position can
+        // arrive in different allele orders.
+        auto current = chrom.extract(chrom.begin());
+        map<Alleles, map<VariantCallFile*, vector<Variant>>> groups;
+        for (const auto& [input, variant] : current.mapped()) {
+            bool hasNext;
+            do {
+                groups[{variant->ref, variant->alt}][input].push_back(*variant);
+                hasNext = input->getNextVariant(*variant);
+            } while (hasNext && variant->sequenceName == chromosome->first
+                     && variant->position == current.key());
+
+            if (hasNext) {
+                variantsByChromPosFile[variant->sequenceName][variant->position][input] = variant;
             }
-            // what was this chck for?
-            //if (!variant.info.empty())
-            cout << variant << endl;
         }
-        // pop the last position
-        chrom.erase(chrom.begin());
+
+        for (auto& group : groups) {
+            // Match repeated copies of the same ordered alleles one by one.
+            for (size_t index = 0; ; ++index) {
+                optional<Variant> combined;
+                for (auto& input : group.second) {
+                    auto& variants = input.second;
+                    if (index >= variants.size()) {
+                        continue;
+                    }
+                    auto& variant = variants[index];
+                    if (!combined) {
+                        combined.emplace(std::move(variant));
+                        combined->setVariantCallFile(outputCallFile);
+                    } else {
+                        for (const auto& sample : variant.samples) {
+                            combined->samples[sample.first] = sample.second;
+                        }
+                    }
+                }
+                if (!combined) {
+                    break;
+                }
+                cout << *combined << endl;
+            }
+        }
     }
 
     return 0;
